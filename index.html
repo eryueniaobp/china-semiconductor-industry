@@ -1,0 +1,2368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中国半导体产业全景图谱</title>
+  <style>
+    /* ===== 全局重置与基础 ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0e1a;
+      --bg2: #0f1628;
+      --bg3: #141c35;
+      --card: #1a2340;
+      --card2: #1e2a4a;
+      --border: rgba(100,140,255,0.18);
+      --accent1: #4f8ef7;
+      --accent2: #7b5cf0;
+      --accent3: #00d4aa;
+      --accent4: #f59e0b;
+      --accent5: #ef4444;
+      --accent6: #10b981;
+      --text: #e2e8f0;
+      --text2: #94a3b8;
+      --text3: #64748b;
+      --glow: rgba(79,142,247,0.15);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== 背景粒子动画 ===== */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image:
+        linear-gradient(rgba(79,142,247,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* ===== 顶部英雄区 ===== */
+    .hero {
+      position: relative; z-index: 1;
+      padding: 60px 20px 40px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(79,142,247,0.08) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(79,142,247,0.12);
+      border: 1px solid rgba(79,142,247,0.3);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px; color: var(--accent1);
+      margin-bottom: 20px;
+      animation: pulse-border 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(79,142,247,0.3); }
+      50% { border-color: rgba(79,142,247,0.7); }
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 0%, var(--accent1) 50%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .hero p {
+      font-size: 16px; color: var(--text2);
+      max-width: 700px; margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    /* ===== 统计数字卡片 ===== */
+    .stats-row {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 16px;
+      max-width: 1100px; margin: 0 auto;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 28px;
+      text-align: center;
+      min-width: 160px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: var(--accent-color, var(--accent1));
+    }
+
+    .stat-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(79,142,247,0.2); }
+
+    .stat-num {
+      font-size: 28px; font-weight: 800;
+      color: var(--accent-color, var(--accent1));
+      line-height: 1;
+    }
+
+    .stat-label { font-size: 12px; color: var(--text2); margin-top: 6px; }
+
+    /* ===== 导航标签 ===== */
+    .nav-tabs {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,14,26,0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      display: flex; gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .nav-tab {
+      padding: 14px 18px;
+      font-size: 13px; font-weight: 500;
+      color: var(--text2);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      white-space: nowrap;
+      transition: all 0.25s;
+      user-select: none;
+    }
+
+    .nav-tab:hover { color: var(--text); }
+    .nav-tab.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+
+    /* ===== 主内容区 ===== */
+    .main { position: relative; z-index: 1; max-width: 1300px; margin: 0 auto; padding: 40px 20px 80px; }
+
+    /* ===== 章节 ===== */
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-header {
+      display: flex; align-items: center; gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .section-icon {
+      width: 48px; height: 48px;
+      border-radius: var(--radius);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .section-title { font-size: 24px; font-weight: 700; color: var(--text); }
+    .section-desc { font-size: 14px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
+
+    /* ===== 公司卡片网格 ===== */
+    .company-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .company-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .company-card::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--glow) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .company-card:hover {
+      border-color: rgba(79,142,247,0.4);
+      transform: translateY(-3px);
+      box-shadow: 0 16px 48px rgba(0,0,0,0.4), 0 0 0 1px rgba(79,142,247,0.1);
+    }
+
+    .company-card:hover::after { opacity: 1; }
+
+    .card-top {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      margin-bottom: 14px;
+      position: relative; z-index: 1;
+    }
+
+    .company-name {
+      font-size: 17px; font-weight: 700; color: var(--text);
+      line-height: 1.3;
+    }
+
+    .company-name-en {
+      font-size: 11px; color: var(--text3); margin-top: 2px;
+      font-weight: 400;
+    }
+
+    .company-tag {
+      font-size: 11px; font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-left: 8px;
+    }
+
+    .tag-listed { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); }
+    .tag-private { background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.3); }
+    .tag-state { background: rgba(79,142,247,0.15); color: var(--accent1); border: 1px solid rgba(79,142,247,0.3); }
+    .tag-unicorn { background: rgba(123,92,240,0.15); color: var(--accent2); border: 1px solid rgba(123,92,240,0.3); }
+
+    .card-body { position: relative; z-index: 1; }
+
+    .company-desc {
+      font-size: 13px; color: var(--text2);
+      line-height: 1.65;
+      margin-bottom: 14px;
+    }
+
+    .company-meta {
+      display: flex; flex-wrap: wrap; gap: 8px;
+    }
+
+    .meta-item {
+      display: flex; align-items: center; gap: 5px;
+      font-size: 12px; color: var(--text3);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+
+    .meta-item .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .highlight-bar {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(79,142,247,0.06);
+      border-left: 3px solid var(--accent1);
+      border-radius: 0 6px 6px 0;
+      font-size: 12px; color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* ===== 子分类标题 ===== */
+    .sub-section {
+      margin-bottom: 36px;
+    }
+
+    .sub-title {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 16px; font-weight: 600; color: var(--text);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sub-title-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ===== 产业链概览图 ===== */
+    .chain-overview {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      margin-bottom: 40px;
+    }
+
+    .chain-title {
+      font-size: 18px; font-weight: 700;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .chain-flow {
+      display: flex; align-items: stretch;
+      gap: 0;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .chain-node {
+      flex: 1; min-width: 120px;
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 12px;
+      text-align: center;
+      position: relative;
+    }
+
+    .chain-node + .chain-node::before {
+      content: '→';
+      position: absolute; left: -14px; top: 50%; transform: translateY(-50%);
+      color: var(--text3); font-size: 18px;
+    }
+
+    .chain-node-icon { font-size: 24px; margin-bottom: 8px; }
+    .chain-node-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .chain-node-sub { font-size: 11px; color: var(--text3); margin-top: 4px; line-height: 1.4; }
+
+    /* ===== 市场数据表格 ===== */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      font-size: 13px;
+    }
+
+    .data-table th {
+      background: var(--card2);
+      color: var(--text2);
+      font-weight: 600;
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .data-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    .data-table tr:hover td { background: rgba(79,142,247,0.04); }
+
+    .rank-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      font-size: 12px; font-weight: 700;
+      background: var(--card2);
+      color: var(--text2);
+    }
+
+    .rank-badge.top3 { background: linear-gradient(135deg, #f59e0b, #ef4444); color: #fff; }
+
+    /* ===== 进度条 ===== */
+    .progress-bar {
+      height: 6px; border-radius: 3px;
+      background: rgba(255,255,255,0.08);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      transition: width 1s ease;
+    }
+
+    /* ===== 概览页特殊布局 ===== */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .overview-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .overview-card:hover {
+      border-color: var(--card-accent, var(--accent1));
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+    }
+
+    .overview-card-top {
+      display: flex; align-items: center; gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .overview-card-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .overview-card-name { font-size: 15px; font-weight: 700; }
+    .overview-card-count { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+    .overview-card-desc {
+      font-size: 12px; color: var(--text2);
+      line-height: 1.6;
+    }
+
+    .overview-card-companies {
+      margin-top: 12px;
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+
+    .company-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 4px;
+      color: var(--text2);
+    }
+
+    /* ===== 政策背景卡片 ===== */
+    .policy-card {
+      background: linear-gradient(135deg, rgba(79,142,247,0.08) 0%, rgba(123,92,240,0.08) 100%);
+      border: 1px solid rgba(79,142,247,0.2);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .policy-title { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--accent1); }
+    .policy-text { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+    /* ===== 响应式 ===== */
+    @media (max-width: 768px) {
+      .company-grid { grid-template-columns: 1fr; }
+      .stats-row .stat-card { min-width: 130px; }
+      .chain-flow { flex-direction: column; }
+      .chain-node + .chain-node::before { content: '↓'; left: 50%; top: -14px; transform: translateX(-50%); }
+    }
+
+    /* ===== 滚动条 ===== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 3px; }
+
+    /* ===== 动画 ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section.active .company-card,
+    .section.active .overview-card {
+      animation: fadeInUp 0.4s ease both;
+    }
+
+    .section.active .company-card:nth-child(1) { animation-delay: 0.05s; }
+    .section.active .company-card:nth-child(2) { animation-delay: 0.10s; }
+    .section.active .company-card:nth-child(3) { animation-delay: 0.15s; }
+    .section.active .company-card:nth-child(4) { animation-delay: 0.20s; }
+    .section.active .company-card:nth-child(5) { animation-delay: 0.25s; }
+    .section.active .company-card:nth-child(6) { animation-delay: 0.30s; }
+
+    /* ===== 标注徽章颜色 ===== */
+    .dot-green { background: #10b981; }
+    .dot-blue { background: var(--accent1); }
+    .dot-purple { background: var(--accent2); }
+    .dot-yellow { background: #f59e0b; }
+    .dot-red { background: #ef4444; }
+    .dot-cyan { background: #00d4aa; }
+
+    /* ===== 来源注释 ===== */
+    .source-note {
+      font-size: 11px; color: var(--text3);
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      line-height: 1.6;
+    }
+
+    /* ===== 页脚 ===== */
+    footer {
+      position: relative; z-index: 1;
+      text-align: center;
+      padding: 32px 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--text3);
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<!-- ===== 英雄区 ===== -->
+<div class="hero">
+  <div class="hero-badge">
+    <span>🔬</span>
+    <span>2024–2025 年度调研报告</span>
+  </div>
+  <h1>中国半导体产业全景图谱</h1>
+  <p>覆盖芯片设计、晶圆制造、封装测试、半导体设备、材料、EDA/IP 及第三代半导体七大核心领域，梳理各环节代表性企业的核心竞争力与市场地位。</p>
+
+  <div class="stats-row">
+    <div class="stat-card" style="--accent-color:#4f8ef7">
+      <div class="stat-num">5,888</div>
+      <div class="stat-label">亿元<br>2024年中国芯片公司销售收入</div>
+    </div>
+    <div class="stat-card" style="--accent-color:#7b5cf0">
+      <div class="stat-num">+11.7%</div>
+      <div class="stat-label">同比增速<br>2024年中国芯片市场</div>
+    </div>
+    <div class="stat-card" style="--accent-color:#00d4aa">
+      <div class="stat-num">1.03万亿</div>
+      <div class="stat-label">元<br>2024年集成电路出口额</div>
+    </div>
+    <div class="stat-card" style="--accent-color:#f59e0b">
+      <div class="stat-num">3,000+</div>
+      <div class="stat-label">亿元<br>2024年封测行业营收</div>
+    </div>
+    <div class="stat-card" style="--accent-color:#10b981">
+      <div class="stat-num">6,269</div>
+      <div class="stat-label">亿美元<br>2024年全球半导体市场规模</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 导航标签 ===== -->
+<nav class="nav-tabs" id="navTabs">
+  <div class="nav-tab active" data-target="overview">📊 产业概览</div>
+  <div class="nav-tab" data-target="design">🧩 芯片设计</div>
+  <div class="nav-tab" data-target="foundry">🏭 晶圆制造</div>
+  <div class="nav-tab" data-target="osat">📦 封装测试</div>
+  <div class="nav-tab" data-target="equipment">⚙️ 半导体设备</div>
+  <div class="nav-tab" data-target="materials">🧪 半导体材料</div>
+  <div class="nav-tab" data-target="eda">💻 EDA / IP</div>
+  <div class="nav-tab" data-target="compound">⚡ 第三代半导体</div>
+  <div class="nav-tab" data-target="auto">🚗 汽车半导体</div>
+</nav>
+
+<!-- ===== 主内容 ===== -->
+<div class="main">
+
+  <!-- ========== 产业概览 ========== -->
+  <div class="section active" id="overview">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(79,142,247,0.15)">📊</div>
+      <div>
+        <div class="section-title">中国半导体产业概览</div>
+        <div class="section-desc">中国是全球最大的半导体消费市场，正加速推进全产业链自主可控。产业链涵盖设计、制造、封测三大核心环节，以及设备、材料、EDA/IP 三大支撑领域。</div>
+      </div>
+    </div>
+
+    <div class="policy-card">
+      <div class="policy-title">🏛️ 政策驱动：国家大基金与"中国制造2025"</div>
+      <div class="policy-text">
+        2014年，国家集成电路产业投资基金（大基金一期）成立，募资约1387亿元；2019年大基金二期成立，规模约2041亿元；2024年大基金三期成立，规模约3440亿元，重点支持先进制程、设备材料国产替代。中国宣布2025年国产化率目标达70%，推动全产业链自主可控。
+      </div>
+    </div>
+
+    <!-- 产业链流程图 -->
+    <div class="chain-overview">
+      <div class="chain-title">🔗 半导体产业链核心环节</div>
+      <div class="chain-flow">
+        <div class="chain-node">
+          <div class="chain-node-icon">🔬</div>
+          <div class="chain-node-name">EDA/IP</div>
+          <div class="chain-node-sub">设计工具<br>知识产权</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-node-icon">🧩</div>
+          <div class="chain-node-name">芯片设计</div>
+          <div class="chain-node-sub">Fabless<br>IDM设计</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-node-icon">🧪</div>
+          <div class="chain-node-name">半导体材料</div>
+          <div class="chain-node-sub">硅片/光刻胶<br>特种气体</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-node-icon">⚙️</div>
+          <div class="chain-node-name">半导体设备</div>
+          <div class="chain-node-sub">光刻/刻蚀<br>沉积/清洗</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-node-icon">🏭</div>
+          <div class="chain-node-name">晶圆制造</div>
+          <div class="chain-node-sub">Foundry<br>IDM制造</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-node-icon">📦</div>
+          <div class="chain-node-name">封装测试</div>
+          <div class="chain-node-sub">OSAT<br>先进封装</div>
+        </div>
+        <div class="chain-node">
+          <div class="chain-node-icon">📱</div>
+          <div class="chain-node-name">终端应用</div>
+          <div class="chain-node-sub">手机/汽车<br>AI/工业</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 各领域概览卡片 -->
+    <div class="overview-grid">
+      <div class="overview-card" style="--card-accent:#4f8ef7" onclick="switchTab('design')">
+        <div class="overview-card-top">
+          <div class="overview-card-icon" style="background:rgba(79,142,247,0.15)">🧩</div>
+          <div>
+            <div class="overview-card-name" style="color:#4f8ef7">芯片设计</div>
+            <div class="overview-card-count">30+ 代表性企业</div>
+          </div>
+        </div>
+        <div class="overview-card-desc">涵盖CPU、GPU、AI芯片、手机SoC、存储、模拟、射频、功率等细分赛道，是产业链价值最高环节。</div>
+        <div class="overview-card-companies">
+          <span class="company-chip">海思半导体</span>
+          <span class="company-chip">寒武纪</span>
+          <span class="company-chip">韦尔股份</span>
+          <span class="company-chip">兆易创新</span>
+          <span class="company-chip">澜起科技</span>
+          <span class="company-chip">卓胜微</span>
+        </div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:#7b5cf0" onclick="switchTab('foundry')">
+        <div class="overview-card-top">
+          <div class="overview-card-icon" style="background:rgba(123,92,240,0.15)">🏭</div>
+          <div>
+            <div class="overview-card-name" style="color:#7b5cf0">晶圆制造</div>
+            <div class="overview-card-count">5+ 代表性企业</div>
+          </div>
+        </div>
+        <div class="overview-card-desc">以中芯国际为龙头，2024年中国大陆晶圆代工营收约1125亿元，先进制程持续突破。</div>
+        <div class="overview-card-companies">
+          <span class="company-chip">中芯国际</span>
+          <span class="company-chip">华虹半导体</span>
+          <span class="company-chip">晶合集成</span>
+          <span class="company-chip">积塔半导体</span>
+        </div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:#00d4aa" onclick="switchTab('osat')">
+        <div class="overview-card-top">
+          <div class="overview-card-icon" style="background:rgba(0,212,170,0.15)">📦</div>
+          <div>
+            <div class="overview-card-name" style="color:#00d4aa">封装测试</div>
+            <div class="overview-card-count">5+ 代表性企业</div>
+          </div>
+        </div>
+        <div class="overview-card-desc">2024年行业营收超3000亿元，先进封装（Chiplet/Fan-out）快速发展，长电科技全球第三。</div>
+        <div class="overview-card-companies">
+          <span class="company-chip">长电科技</span>
+          <span class="company-chip">华天科技</span>
+          <span class="company-chip">通富微电</span>
+          <span class="company-chip">晶方科技</span>
+        </div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:#f59e0b" onclick="switchTab('equipment')">
+        <div class="overview-card-top">
+          <div class="overview-card-icon" style="background:rgba(245,158,11,0.15)">⚙️</div>
+          <div>
+            <div class="overview-card-name" style="color:#f59e0b">半导体设备</div>
+            <div class="overview-card-count">10+ 代表性企业</div>
+          </div>
+        </div>
+        <div class="overview-card-desc">国产化率持续提升，刻蚀、薄膜沉积、清洗等领域已达20%以上，北方华创进入全球前20。</div>
+        <div class="overview-card-companies">
+          <span class="company-chip">北方华创</span>
+          <span class="company-chip">中微公司</span>
+          <span class="company-chip">拓荆科技</span>
+          <span class="company-chip">华海清科</span>
+        </div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:#ef4444" onclick="switchTab('materials')">
+        <div class="overview-card-top">
+          <div class="overview-card-icon" style="background:rgba(239,68,68,0.15)">🧪</div>
+          <div>
+            <div class="overview-card-name" style="color:#ef4444">半导体材料</div>
+            <div class="overview-card-count">15+ 代表性企业</div>
+          </div>
+        </div>
+        <div class="overview-card-desc">硅片、光刻胶、特种气体、靶材等领域国产替代加速，沪硅产业12英寸硅片已量产。</div>
+        <div class="overview-card-companies">
+          <span class="company-chip">沪硅产业</span>
+          <span class="company-chip">南大光电</span>
+          <span class="company-chip">安集科技</span>
+          <span class="company-chip">江丰电子</span>
+        </div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:#10b981" onclick="switchTab('eda')">
+        <div class="overview-card-top">
+          <div class="overview-card-icon" style="background:rgba(16,185,129,0.15)">💻</div>
+          <div>
+            <div class="overview-card-name" style="color:#10b981">EDA / IP</div>
+            <div class="overview-card-count">5+ 代表性企业</div>
+          </div>
+        </div>
+        <div class="overview-card-desc">华大九天为国内最大EDA公司，2025年发布全流程存储EDA，国产EDA正从点工具向全流程突破。</div>
+        <div class="overview-card-companies">
+          <span class="company-chip">华大九天</span>
+          <span class="company-chip">概伦电子</span>
+          <span class="company-chip">广立微</span>
+          <span class="company-chip">芯原股份</span>
+        </div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:#a855f7" onclick="switchTab('compound')">
+        <div class="overview-card-top">
+          <div class="overview-card-icon" style="background:rgba(168,85,247,0.15)">⚡</div>
+          <div>
+            <div class="overview-card-name" style="color:#a855f7">第三代半导体</div>
+            <div class="overview-card-count">8+ 代表性企业</div>
+          </div>
+        </div>
+        <div class="overview-card-desc">SiC/GaN在新能源汽车、光伏储能领域需求爆发，三安光电、天岳先进等加速扩产。</div>
+        <div class="overview-card-companies">
+          <span class="company-chip">三安光电</span>
+          <span class="company-chip">天岳先进</span>
+          <span class="company-chip">英诺赛科</span>
+          <span class="company-chip">华润微</span>
+        </div>
+      </div>
+
+      <div class="overview-card" style="--card-accent:#06b6d4" onclick="switchTab('auto')">
+        <div class="overview-card-top">
+          <div class="overview-card-icon" style="background:rgba(6,182,212,0.15)">🚗</div>
+          <div>
+            <div class="overview-card-name" style="color:#06b6d4">汽车半导体</div>
+            <div class="overview-card-count">8+ 代表性企业</div>
+          </div>
+        </div>
+        <div class="overview-card-desc">新能源汽车渗透率持续提升，带动自动驾驶芯片、车规MCU、功率器件需求高速增长。</div>
+        <div class="overview-card-companies">
+          <span class="company-chip">地平线机器人</span>
+          <span class="company-chip">黑芝麻智能</span>
+          <span class="company-chip">比亚迪半导体</span>
+          <span class="company-chip">芯驰科技</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 市场规模数据表 -->
+    <div class="chain-overview">
+      <div class="chain-title">📈 2024年中国半导体各细分市场规模</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>细分领域</th>
+            <th>市场规模（估算）</th>
+            <th>同比增速</th>
+            <th>国产化率</th>
+            <th>核心驱动力</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>芯片设计（Fabless/IDM）</td>
+            <td>~5,888亿元（全行业）</td>
+            <td style="color:#10b981">+11.7%</td>
+            <td>—</td>
+            <td>AI算力、新能源汽车、国产替代</td>
+          </tr>
+          <tr>
+            <td>晶圆代工</td>
+            <td>~1,125亿元</td>
+            <td style="color:#10b981">+19.4%</td>
+            <td>~20%（全球份额）</td>
+            <td>成熟制程扩产、国产替代</td>
+          </tr>
+          <tr>
+            <td>封装测试</td>
+            <td>~3,000亿元+</td>
+            <td style="color:#10b981">+5%</td>
+            <td>~38%（全球份额）</td>
+            <td>先进封装、Chiplet</td>
+          </tr>
+          <tr>
+            <td>半导体设备</td>
+            <td>~500亿元（国产）</td>
+            <td style="color:#10b981">+30%+</td>
+            <td>~20%（国产率）</td>
+            <td>国产替代、新建晶圆厂</td>
+          </tr>
+          <tr>
+            <td>半导体材料</td>
+            <td>~400亿元（国产）</td>
+            <td style="color:#10b981">+15%+</td>
+            <td>~20-30%</td>
+            <td>国产替代、供应链安全</td>
+          </tr>
+          <tr>
+            <td>EDA工具</td>
+            <td>~50亿元（国产）</td>
+            <td style="color:#10b981">+25%+</td>
+            <td>~10%</td>
+            <td>国产替代、政策支持</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="source-note">
+      数据来源：集微咨询《2024中国半导体企业TOP100》、电子工程专辑、WSTS、公司公告及行业研究报告。市场规模数据为综合估算，仅供参考。
+    </div>
+  </div>
+
+  <!-- ========== 芯片设计 ========== -->
+  <div class="section" id="design">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(79,142,247,0.15)">🧩</div>
+      <div>
+        <div class="section-title">芯片设计领域</div>
+        <div class="section-desc">中国芯片设计企业数量超3,000家，2024年设计业销售额约占全行业50%以上。涵盖CPU、GPU、AI芯片、手机SoC、存储、模拟、射频、功率等多个细分赛道。</div>
+      </div>
+    </div>
+
+    <!-- CPU / 服务器处理器 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#4f8ef7"></div>
+        CPU / 服务器处理器
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">海光信息</div>
+              <div class="company-name-en">Hygon Information Technology · 688041.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">基于AMD ZEN1架构授权，主攻国产服务器CPU（海光系列）和DCU深度计算单元。国产算力龙头，2024年营收大幅增长，是国内CPU和AI计算双领军企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>北京</div>
+              <div class="meta-item"><div class="dot dot-green"></div>x86架构</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>服务器/AI算力</div>
+            </div>
+            <div class="highlight-bar">核心优势：x86生态兼容性强，DCU面向AI训练推理，深度绑定国产算力需求</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">龙芯中科</div>
+              <div class="company-name-en">Loongson Technology · 688047.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">自主研发LoongArch指令集架构，3A6000性能接近主流x86处理器。主攻党政军、国防等核心市场，是中国自主CPU的代表性企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>北京</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>自研LoongArch</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>党政/国防</div>
+            </div>
+            <div class="highlight-bar">核心优势：完全自主指令集，不受美国出口管制，政府采购优先</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">飞腾信息</div>
+              <div class="company-name-en">Phytium Technology</div>
+            </div>
+            <span class="company-tag tag-state">国资背景</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">中国长城旗下，基于ARM架构授权，腾云/腾锐系列服务器及桌面处理器。主攻党政军市场，已被列入国家推荐采购名单。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>天津</div>
+              <div class="meta-item"><div class="dot dot-green"></div>ARM架构</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>党政/服务器</div>
+            </div>
+            <div class="highlight-bar">核心优势：ARM生态兼容，国资背景，政府采购渠道稳固</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">兆芯</div>
+              <div class="company-name-en">Zhaoxin · 上海兆芯</div>
+            </div>
+            <span class="company-tag tag-state">合资国资</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">VIA Technologies与上海市政府合资成立，x86兼容CPU，主攻国产PC和服务器市场，是国内唯一具备x86架构授权的CPU厂商。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-green"></div>x86兼容</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>国产PC</div>
+            </div>
+            <div class="highlight-bar">核心优势：x86兼容性，Windows生态支持，国产PC替代方案</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI芯片 / GPU -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#7b5cf0"></div>
+        AI芯片 / GPU
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">寒武纪</div>
+              <div class="company-name-en">Cambricon Technologies · 688256.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">中国AI芯片第一股，专注云端AI处理器（思元系列）和边缘端推理芯片。2025年实现盈利，营收同比增长约43倍，是国内AI芯片商业化最成熟的企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-purple"></div>北京</div>
+              <div class="meta-item"><div class="dot dot-blue"></div>自研MLU架构</div>
+              <div class="meta-item"><div class="dot dot-green"></div>云端/边缘AI</div>
+            </div>
+            <div class="highlight-bar">核心优势：AI芯片先发优势，软件生态（Cambricon BANG），2025年首次盈利</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">海思半导体</div>
+              <div class="company-name-en">HiSilicon · 华为全资子公司</div>
+            </div>
+            <span class="company-tag tag-private">非上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">华为全资芯片设计公司，麒麟系列手机SoC（Kirin 9000S，7nm）、昇腾AI芯片（910B等）。2023年Mate 60 Pro复出震惊业界，昇腾AI芯片国内市场份额约23%。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>深圳</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>ARM+自研架构</div>
+              <div class="meta-item"><div class="dot dot-green"></div>手机/AI服务器</div>
+            </div>
+            <div class="highlight-bar">核心优势：昇腾910B系列，国内AI算力市场份额约23%，华为生态支撑</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">燧原科技</div>
+              <div class="company-name-en">Enflame Technology</div>
+            </div>
+            <span class="company-tag tag-unicorn">独角兽</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">腾讯战略投资，专注云端AI训练和推理芯片（邃思系列）。已在腾讯云大规模部署，是国内AI训练芯片领域的重要玩家。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>自研DTU架构</div>
+              <div class="meta-item"><div class="dot dot-green"></div>云端AI训练</div>
+            </div>
+            <div class="highlight-bar">核心优势：腾讯云大客户背书，邃思3代产品已量产，AI训练专用架构</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">摩尔线程</div>
+              <div class="company-name-en">Moore Threads</div>
+            </div>
+            <span class="company-tag tag-unicorn">独角兽</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">前英伟达中国区总裁张建中创立，自研MUSA架构GPU，面向AI计算和图形渲染双赛道。MTT S4000系列已推出，2024年启动IPO进程。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>北京</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>自研MUSA架构</div>
+              <div class="meta-item"><div class="dot dot-green"></div>AI计算/图形</div>
+            </div>
+            <div class="highlight-bar">核心优势：GPU+AI双赛道，CUDA生态迁移工具，团队来自英伟达/AMD</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">平头哥半导体</div>
+              <div class="company-name-en">T-Head Semiconductor · 阿里巴巴旗下</div>
+            </div>
+            <span class="company-tag tag-private">非上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">阿里巴巴旗下芯片公司，含光800 AI推理芯片（云端部署），玄铁RISC-V处理器IP（全球出货量超40亿颗），是国内RISC-V生态的重要推动者。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>杭州/上海</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>RISC-V/自研</div>
+              <div class="meta-item"><div class="dot dot-green"></div>云端AI/IoT</div>
+            </div>
+            <div class="highlight-bar">核心优势：含光800推理性能领先，玄铁RISC-V IP全球出货超40亿颗</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">壁仞科技</div>
+              <div class="company-name-en">Biren Technology</div>
+            </div>
+            <span class="company-tag tag-unicorn">独角兽</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">专注高性能AI芯片，BR100系列定位高端AI训练，2022年发布时性能对标A100。2024年因美国出口管制影响调整战略，转向国内市场。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>自研BIREN架构</div>
+              <div class="meta-item"><div class="dot dot-green"></div>高性能AI训练</div>
+            </div>
+            <div class="highlight-bar">核心优势：BR100系列高性能，定位高端AI训练市场，团队来自英伟达/AMD</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 存储芯片 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#00d4aa"></div>
+        存储芯片
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">长江存储（YMTC）</div>
+              <div class="company-name-en">Yangtze Memory Technologies Corp</div>
+            </div>
+            <span class="company-tag tag-state">国资背景</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">中国NAND Flash领军企业，自研XTacking架构，已量产232层3D NAND。消费品牌"致态"2024年双11销量超越三星，是中国存储产业的战略性企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>武汉</div>
+              <div class="meta-item"><div class="dot dot-green"></div>NAND Flash</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>消费/企业存储</div>
+            </div>
+            <div class="highlight-bar">核心优势：XTacking架构创新，232层3D NAND量产，致态品牌消费市场突破</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">长鑫存储（CXMT）</div>
+              <div class="company-name-en">Changxin Memory Technologies</div>
+            </div>
+            <span class="company-tag tag-state">国资背景</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">中国DRAM领军企业，已量产DDR4/LPDDR4/LPDDR5，制程推进至19nm以下。2024年营收超30亿美元，2025年启动科创板IPO辅导，估值约3000亿元。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>合肥</div>
+              <div class="meta-item"><div class="dot dot-green"></div>DRAM</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>手机/PC/服务器</div>
+            </div>
+            <div class="highlight-bar">核心优势：DRAM国内唯一量产企业，LPDDR5已量产，IPO估值约3000亿元</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">兆易创新</div>
+              <div class="company-name-en">GigaDevice · 603986.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">中国最大NOR Flash和MCU供应商，NOR Flash全球前三，车规级MCU快速增长。2024年市值约118.7亿美元，工业与汽车市场占比持续提升。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>北京</div>
+              <div class="meta-item"><div class="dot dot-green"></div>NOR Flash / MCU</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>工业/汽车/消费</div>
+            </div>
+            <div class="highlight-bar">核心优势：NOR Flash全球前三，DRAM自研技术布局，车规MCU高速增长</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 模拟芯片 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#f59e0b"></div>
+        模拟芯片
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">圣邦微电子</div>
+              <div class="company-name-en">SG Micro Corp · 300661.SZ</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">国内模拟芯片龙头，2024年SKU数量达6600个，位列国产厂商第一。覆盖电源管理、信号链等多个品类，2025年申请港股上市，推进"A+H"双平台。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>北京</div>
+              <div class="meta-item"><div class="dot dot-green"></div>电源管理/信号链</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>工业/消费/汽车</div>
+            </div>
+            <div class="highlight-bar">核心优势：6600+ SKU国产第一，产品线最全面，工业级品质</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">纳芯微电子</div>
+              <div class="company-name-en">Novosense · 688052.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">专注传感器、信号链和电源管理三大方向，汽车电子占比快速提升。2025年申请港股上市，聚焦新能源汽车和工业自动化高端市场。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>苏州</div>
+              <div class="meta-item"><div class="dot dot-green"></div>传感器/信号链</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>汽车/工业</div>
+            </div>
+            <div class="highlight-bar">核心优势：汽车级隔离器件领先，新能源汽车高速增长，高端模拟定位</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">矽力杰</div>
+              <div class="company-name-en">Silergy Corp · 台湾上市</div>
+            </div>
+            <span class="company-tag tag-listed">台湾上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">台湾上市、大陆重要布局的模拟芯片公司，2024年模拟芯片营收规模国内最大。专注电源管理IC，覆盖消费、工业、通信等多个领域。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>杭州/台湾</div>
+              <div class="meta-item"><div class="dot dot-green"></div>电源管理IC</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>消费/工业</div>
+            </div>
+            <div class="highlight-bar">核心优势：电源管理IC规模最大，产品线丰富，大陆研发团队实力强</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 射频芯片 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#ef4444"></div>
+        射频芯片
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">卓胜微</div>
+              <div class="company-name-en">Maxscend Microelectronics · 300782.SZ</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">中国射频前端芯片第一，5G射频模组（DiFEM/LFEM）主要供应商，安卓手机主力供应商，市值约67.9亿美元。正加速渗透苹果供应链。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>无锡</div>
+              <div class="meta-item"><div class="dot dot-red"></div>射频前端</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>5G手机</div>
+            </div>
+            <div class="highlight-bar">核心优势：国内射频前端第一，5G DiFEM技术领先，苹果供应链渗透中</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">唯捷创芯</div>
+              <div class="company-name-en">Vanchip · 688153.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">专注射频功率放大器（PA），是国内手机射频PA的主要供应商之一，覆盖4G/5G多频段，客户包括小米、OPPO、vivo等主流手机品牌。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-red"></div>射频PA</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>4G/5G手机</div>
+            </div>
+            <div class="highlight-bar">核心优势：5G PA国产替代，小米/OPPO/vivo等主流客户，成本竞争力强</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 图像传感器 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#10b981"></div>
+        图像传感器（CIS）
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">韦尔股份</div>
+              <div class="company-name-en">Will Semiconductor · 603501.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">通过收购豪威科技（OmniVision），成为全球前三的CMOS图像传感器（CIS）供应商。手机CIS市场份额领先，汽车电子领域快速扩张，2024年市值约178.9亿美元。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-green"></div>CIS图像传感器</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>手机/汽车/安防</div>
+            </div>
+            <div class="highlight-bar">核心优势：全球CIS前三，汽车CIS高速增长，豪威科技品牌全球认可</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">格科微</div>
+              <div class="company-name-en">GalaxyCore · 688728.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">专注中低端CIS，手机摄像头主力供应商，出货量全球前列。近年向高端CIS和DDIC（显示驱动IC）延伸，持续扩大产品线。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-green"></div>CIS/DDIC</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>手机/平板</div>
+            </div>
+            <div class="highlight-bar">核心优势：出货量全球前列，成本竞争力强，向高端CIS延伸</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 接口芯片 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#a855f7"></div>
+        接口芯片 / 内存接口
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">澜起科技</div>
+              <div class="company-name-en">Montage Technology · 688008.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">全球内存接口芯片（RCD/DB）龙头，DDR5内存接口芯片全球领先，受益于AI服务器和数据中心需求爆发。2024年市值约111.1亿美元，津逮服务器平台持续迭代。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>DDR5接口芯片</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>AI服务器/数据中心</div>
+            </div>
+            <div class="highlight-bar">核心优势：DDR5 RCD全球领先，AI服务器内存需求爆发，津逮服务器平台</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">
+      数据来源：公司公告、集微咨询、电子工程专辑、EE Times。市值数据参考2024-2025年报告，仅供参考。
+    </div>
+  </div>
+
+  <!-- ========== 晶圆制造 ========== -->
+  <div class="section" id="foundry">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(123,92,240,0.15)">🏭</div>
+      <div>
+        <div class="section-title">晶圆制造领域</div>
+        <div class="section-desc">2024年中国大陆晶圆代工营收约1125亿元，同比增长19.4%。以中芯国际为龙头，成熟制程产能持续扩张，先进制程持续突破。</div>
+      </div>
+    </div>
+
+    <div class="company-grid">
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">中芯国际（SMIC）</div>
+            <div class="company-name-en">Semiconductor Manufacturing International · 688981.SH / 0981.HK</div>
+          </div>
+          <span class="company-tag tag-listed">A+H股</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">中国大陆最大、全球第四大晶圆代工厂，市值约568.8亿美元。提供14nm至350nm全制程服务，14nm FinFET已量产，7nm N+2工艺已用于华为Kirin 9000S。在上海、北京、天津、深圳拥有多个晶圆厂。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>上海（总部）</div>
+            <div class="meta-item"><div class="dot dot-purple"></div>14nm FinFET</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>逻辑/射频/CIS</div>
+          </div>
+          <div class="highlight-bar">核心优势：中国大陆最先进制程，全球第四大代工厂，国家战略性企业</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">华虹半导体</div>
+            <div class="company-name-en">Hua Hong Semiconductor · 1347.HK</div>
+          </div>
+          <span class="company-tag tag-listed">港股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">中国第二大晶圆代工厂，全球第六，专注特色工艺（嵌入式非易失性存储、功率器件、RF-CMOS）。2025年更名，营收同比增长近两成，28nm工艺持续提升。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+            <div class="meta-item"><div class="dot dot-purple"></div>28nm特色工艺</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>功率/存储/射频</div>
+          </div>
+          <div class="highlight-bar">核心优势：特色工艺差异化竞争，功率半导体代工领先，无锡12英寸新厂扩产</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">晶合集成</div>
+            <div class="company-name-en">Nexchip · 688249.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">合肥国资主导，主攻显示驱动IC（DDIC）代工，制程覆盖55nm-40nm。是国内DDIC代工市场份额最大的企业，受益于国内面板产业链配套需求。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>合肥</div>
+            <div class="meta-item"><div class="dot dot-purple"></div>55nm-40nm</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>显示驱动IC</div>
+          </div>
+          <div class="highlight-bar">核心优势：DDIC代工国内第一，合肥产业链配套完善，成本竞争力强</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">积塔半导体</div>
+            <div class="company-name-en">SMIT · 上海</div>
+          </div>
+          <span class="company-tag tag-state">国资背景</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">上海华虹集团旗下，专注功率半导体特色工艺（IGBT、MOSFET、SiC），是国内功率半导体代工的重要基地，支撑新能源汽车和工业变频需求。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+            <div class="meta-item"><div class="dot dot-purple"></div>功率特色工艺</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>IGBT/MOSFET/SiC</div>
+          </div>
+          <div class="highlight-bar">核心优势：功率半导体特色工艺，新能源汽车需求驱动，华虹集团协同</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">粤芯半导体</div>
+            <div class="company-name-en">VeriChip · 广州</div>
+          </div>
+          <span class="company-tag tag-state">国资背景</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">广州国资主导，专注模拟/混合信号特色工艺，覆盖0.18μm-55nm制程。是华南地区重要的晶圆代工基地，服务于工业、汽车、消费电子等领域。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>广州</div>
+            <div class="meta-item"><div class="dot dot-purple"></div>模拟/混合信号</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>工业/汽车/消费</div>
+          </div>
+          <div class="highlight-bar">核心优势：华南地区晶圆代工，模拟特色工艺，广州产业链配套</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">
+      数据来源：公司公告、集微咨询、TrendForce。市值数据参考2024-2025年报告。
+    </div>
+  </div>
+
+  <!-- ========== 封装测试 ========== -->
+  <div class="section" id="osat">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(0,212,170,0.15)">📦</div>
+      <div>
+        <div class="section-title">封装测试领域（OSAT）</div>
+        <div class="section-desc">2024年中国封测行业营收超3000亿元，中国是全球最大的封测市场之一。先进封装（Chiplet/Fan-out/SiP）快速发展，长电科技稳居全球第三。</div>
+      </div>
+    </div>
+
+    <div class="company-grid">
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">长电科技（JCET）</div>
+            <div class="company-name-en">JCET Group · 600584.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">中国最大、全球第三大封测企业，市值约99.6亿美元。提供先进封装（Fan-out、SiP、Chiplet）和系统级测试服务，为高通、苹果等国际客户提供高端封装，在全球10余个国家和地区布局。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>江阴（总部）</div>
+            <div class="meta-item"><div class="dot dot-cyan"></div>Fan-out/SiP/Chiplet</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>高通/苹果/三星</div>
+          </div>
+          <div class="highlight-bar">核心优势：全球第三大OSAT，先进封装技术领先，国际大客户背书</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">华天科技</div>
+            <div class="company-name-en">Huatian Technology · 002185.SZ</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">中国第二大封测厂，市值约90.3亿美元。专注CIS封装、TSV（硅通孔）、汽车电子封测，汽车业务增长快速。在天水、西安、昆山等地布局多个封测基地。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>天水（总部）</div>
+            <div class="meta-item"><div class="dot dot-cyan"></div>TSV/CIS封装</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>汽车/传感器</div>
+          </div>
+          <div class="highlight-bar">核心优势：CIS封装技术领先，汽车电子封测快速增长，多基地布局</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">通富微电</div>
+            <div class="company-name-en">Tongfu Microelectronics · 002156.SZ</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">AMD封测主要合作伙伴，承接AMD CPU/GPU先进封装业务。先进封装技术（Flip Chip、SiP）持续提升，是国内先进封装领域的重要玩家。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>南通</div>
+            <div class="meta-item"><div class="dot dot-cyan"></div>Flip Chip/SiP</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>AMD/高端计算</div>
+          </div>
+          <div class="highlight-bar">核心优势：AMD战略合作伙伴，先进封装技术，AI芯片封测受益</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">晶方科技</div>
+            <div class="company-name-en">WLCSP · 603005.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注CIS晶圆级封装（WLCSP/WLP），是国内CIS封装的专业化龙头企业。随着手机摄像头升级和汽车CIS需求增长，业务持续扩张。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>苏州</div>
+            <div class="meta-item"><div class="dot dot-cyan"></div>WLCSP/WLP</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>CIS/手机摄像</div>
+          </div>
+          <div class="highlight-bar">核心优势：CIS晶圆级封装专业化，手机/汽车CIS双驱动</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">盛合晶微</div>
+            <div class="company-name-en">SJ Semiconductor</div>
+          </div>
+          <span class="company-tag tag-state">合资</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">长电科技与中芯国际合资成立，专注先进封装（3D封装、Chiplet），是国内Chiplet先进封装的重要基地，承接中芯国际先进工艺配套封装需求。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-blue"></div>绍兴</div>
+            <div class="meta-item"><div class="dot dot-cyan"></div>3D封装/Chiplet</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>先进封装</div>
+          </div>
+          <div class="highlight-bar">核心优势：长电+中芯国际双背书，Chiplet先进封装，产业链协同</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">
+      数据来源：公司公告、集微咨询、TrendForce封测行业报告。
+    </div>
+  </div>
+
+  <!-- ========== 半导体设备 ========== -->
+  <div class="section" id="equipment">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(245,158,11,0.15)">⚙️</div>
+      <div>
+        <div class="section-title">半导体设备领域</div>
+        <div class="section-desc">国产化率持续提升，刻蚀、薄膜沉积、清洗等领域已达20%以上。北方华创2024年进入全球半导体设备前20，中微公司刻蚀设备达到5nm级别。</div>
+      </div>
+    </div>
+
+    <div class="company-grid">
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">北方华创（NAURA）</div>
+            <div class="company-name-en">NAURA Technology Group · 002371.SZ</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">中国最大半导体设备厂商，2024年首次进入全球前20。产品覆盖刻蚀设备、薄膜沉积（PVD/CVD/ALD）、清洗设备、氧化/扩散设备等，是国内设备国产替代的绝对龙头。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-yellow"></div>北京</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>刻蚀/沉积/清洗</div>
+            <div class="meta-item"><div class="dot dot-green"></div>全球前20</div>
+          </div>
+          <div class="highlight-bar">核心优势：产品线最全面，国内市场份额最大，2024年进入全球设备前20</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">中微公司（AMEC）</div>
+            <div class="company-name-en">Advanced Micro-Fabrication Equipment · 688012.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注刻蚀设备（CCP/ICP等离子体刻蚀），已突破5nm级别刻蚀能力，进入台积电供应链。是国内刻蚀设备技术最先进的企业，也是全球少数能提供5nm刻蚀设备的厂商之一。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-yellow"></div>上海</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>CCP/ICP刻蚀</div>
+            <div class="meta-item"><div class="dot dot-green"></div>5nm级别</div>
+          </div>
+          <div class="highlight-bar">核心优势：5nm级刻蚀技术，台积电供应商，全球刻蚀设备第三梯队领先</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">拓荆科技</div>
+            <div class="company-name-en">Piotech · 688072.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注CVD/ALD薄膜沉积设备，产品覆盖PECVD、LPCVD、ALD等多种工艺。2026年推出先进封装修复设备Volans 300，持续向先进制程和先进封装延伸。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-yellow"></div>沈阳</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>CVD/ALD沉积</div>
+            <div class="meta-item"><div class="dot dot-green"></div>先进制程</div>
+          </div>
+          <div class="highlight-bar">核心优势：薄膜沉积设备国内领先，先进封装设备延伸，ALD技术突破</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">华海清科</div>
+            <div class="company-name-en">Hwatsing Technology · 688120.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注CMP（化学机械抛光）设备，是国内CMP设备的绝对龙头，打破应用材料等外资垄断。2024年预计营收33.5-37.5亿元，同比增长33-50%，增速领先行业。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-yellow"></div>天津</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>CMP抛光设备</div>
+            <div class="meta-item"><div class="dot dot-green"></div>国产替代</div>
+          </div>
+          <div class="highlight-bar">核心优势：CMP设备国内唯一量产企业，打破外资垄断，增速领先行业</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">上海微电子（SMEE）</div>
+            <div class="company-name-en">Shanghai Micro Electronics Equipment</div>
+          </div>
+          <span class="company-tag tag-state">国资背景</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">中国唯一光刻机制造商，现有产品SSA600（90nm分辨率），SSA800（28nm）在研，SSA900（22nm）规划中。2024年9月发布两款新型DUV光刻机，是国产光刻机的战略性企业。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-yellow"></div>上海</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>DUV光刻机</div>
+            <div class="meta-item"><div class="dot dot-red"></div>战略性企业</div>
+          </div>
+          <div class="highlight-bar">核心优势：国内唯一光刻机厂商，SSA800（28nm）在研，战略意义重大</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">盛美上海（ACM Research）</div>
+            <div class="company-name-en">ACM Research · 688082.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注半导体清洗设备，SAPS/TEBO技术具有全球竞争力，同时在美国纳斯达克上市，是少数实现国际化布局的国产设备企业。产品进入中芯国际、华虹等主流晶圆厂。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-yellow"></div>上海</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>清洗设备</div>
+            <div class="meta-item"><div class="dot dot-green"></div>国际化布局</div>
+          </div>
+          <div class="highlight-bar">核心优势：清洗设备技术全球竞争力，A股+美股双上市，国际化布局</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">芯源微</div>
+            <div class="company-name-en">KINGSEMI · 688037.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注匀胶显影设备（涂胶/显影一体机），是国内光刻配套设备的重要供应商。产品已进入中芯国际等主流晶圆厂，是光刻工艺国产化的关键环节。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-yellow"></div>沈阳</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>匀胶显影设备</div>
+            <div class="meta-item"><div class="dot dot-green"></div>光刻配套</div>
+          </div>
+          <div class="highlight-bar">核心优势：匀胶显影设备国内领先，光刻配套国产化，中芯国际供应商</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">长川科技</div>
+            <div class="company-name-en">Changchuan Technology · 300604.SZ</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注集成电路测试设备（ATE），覆盖数字、模拟、混合信号测试，是国内测试设备的重要供应商。2024年净利润预计大幅增长，受益于国产替代加速。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-yellow"></div>成都</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>ATE测试设备</div>
+            <div class="meta-item"><div class="dot dot-green"></div>国产替代</div>
+          </div>
+          <div class="highlight-bar">核心优势：ATE测试设备国内领先，数字/模拟/混合信号全覆盖</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">
+      数据来源：公司公告、东方财富证券研究报告、Digitimes。
+    </div>
+  </div>
+
+  <!-- ========== 半导体材料 ========== -->
+  <div class="section" id="materials">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(239,68,68,0.15)">🧪</div>
+      <div>
+        <div class="section-title">半导体材料领域</div>
+        <div class="section-desc">半导体材料是产业链的基础支撑，涵盖硅片、光刻胶、特种气体、靶材、CMP耗材等。国产替代加速，但高端材料仍依赖日本、德国等进口。</div>
+      </div>
+    </div>
+
+    <!-- 硅片 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#4f8ef7"></div>
+        硅片（Silicon Wafer）
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">沪硅产业（上海超硅）</div>
+              <div class="company-name-en">Zing Semiconductor · 688126.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">国内最大12英寸硅片制造商，已实现12英寸硅片量产并进入中芯国际供应链。是国内硅片国产化的战略性企业，持续扩大产能。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-red"></div>12英寸硅片</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>逻辑/存储</div>
+            </div>
+            <div class="highlight-bar">核心优势：12英寸硅片国内领先，中芯国际供应商，国产化战略地位</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">TCL中环</div>
+              <div class="company-name-en">TCL Zhonghuan · 002129.SZ</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">半导体硅片与光伏硅片双线布局，半导体硅片覆盖4-12英寸，光伏硅片全球最大供应商之一。半导体业务持续提升，受益于国产替代需求。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>天津</div>
+              <div class="meta-item"><div class="dot dot-red"></div>半导体+光伏硅片</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>半导体/新能源</div>
+            </div>
+            <div class="highlight-bar">核心优势：半导体+光伏双赛道，规模效应显著，国内硅片重要供应商</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 光刻胶 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#ef4444"></div>
+        光刻胶（Photoresist）
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">南大光电</div>
+              <div class="company-name-en">Nanda Optoelectronics · 300346.SZ</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">国内ArF光刻胶的重要突破者，已实现ArF光刻胶量产并进入主流晶圆厂。同时布局MO源（金属有机化合物）前驱体材料，是国产光刻胶国产化的代表性企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>南京</div>
+              <div class="meta-item"><div class="dot dot-red"></div>ArF光刻胶</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>先进制程</div>
+            </div>
+            <div class="highlight-bar">核心优势：ArF光刻胶国产突破，MO源材料领先，先进制程配套</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">晶瑞电材</div>
+              <div class="company-name-en">Jingrui Electronic Materials · 300655.SZ</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">专注光刻胶及配套材料，产品覆盖KrF、i-line光刻胶及超纯双氧水等配套湿化学品，是国内光刻材料的重要供应商。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>苏州</div>
+              <div class="meta-item"><div class="dot dot-red"></div>KrF/i-line光刻胶</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>成熟制程</div>
+            </div>
+            <div class="highlight-bar">核心优势：光刻胶+配套湿化学品，成熟制程全覆盖，国产替代加速</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CMP材料 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#10b981"></div>
+        CMP抛光材料
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">安集科技</div>
+              <div class="company-name-en">Anji Microelectronics · 688019.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">国内CMP抛光液龙头，已进入中芯国际、华虹等主流晶圆厂供应链，打破日美垄断。产品覆盖铜、钨、氧化物等多种CMP抛光液，是国产材料替代的标杆企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-green"></div>CMP抛光液</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>先进制程</div>
+            </div>
+            <div class="highlight-bar">核心优势：CMP抛光液国内领先，中芯国际供应商，打破日美垄断</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">鼎龙股份</div>
+              <div class="company-name-en">Dinglong Corp · 300054.SZ</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">国内CMP抛光垫龙头，已实现12英寸CMP抛光垫量产，打破陶氏化学等外资垄断。同时布局光刻胶、功能性薄膜等多种半导体材料。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>荆州</div>
+              <div class="meta-item"><div class="dot dot-green"></div>CMP抛光垫</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>先进制程</div>
+            </div>
+            <div class="highlight-bar">核心优势：CMP抛光垫国内领先，打破陶氏化学垄断，多材料布局</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 靶材 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#f59e0b"></div>
+        溅射靶材（Sputtering Target）
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">江丰电子</div>
+              <div class="company-name-en">GRIKIN Advanced Materials · 300666.SZ</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">国内高纯溅射靶材龙头，产品覆盖铜、铝、钛、钽等多种金属靶材，已进入台积电、三星、SK海力士等全球顶级晶圆厂供应链，是少数实现全球化布局的国产材料企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>宁波</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>高纯金属靶材</div>
+              <div class="meta-item"><div class="dot dot-green"></div>台积电/三星供应商</div>
+            </div>
+            <div class="highlight-bar">核心优势：靶材国内领先，台积电/三星供应商，全球化布局</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 特种气体 -->
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#7b5cf0"></div>
+        电子特种气体
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">华特气体</div>
+              <div class="company-name-en">Huate Gas · 688268.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">国内电子特种气体领域的重要供应商，产品覆盖刻蚀气体、沉积气体、掺杂气体等，已进入中芯国际等主流晶圆厂供应链。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>广州</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>电子特种气体</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>晶圆制造</div>
+            </div>
+            <div class="highlight-bar">核心优势：电子特种气体国内领先，中芯国际供应商，产品线丰富</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">雅克科技</div>
+              <div class="company-name-en">Yake Technology · 002409.SZ</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">专注半导体前驱体材料（ALD/CVD前驱体），是国内前驱体材料的重要突破者。同时布局电子特种气体和光刻胶配套材料，产品进入先进制程供应链。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-blue"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-purple"></div>前驱体材料</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>ALD/CVD工艺</div>
+            </div>
+            <div class="highlight-bar">核心优势：前驱体材料国内领先，ALD工艺配套，先进制程供应链</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">
+      数据来源：公司公告、行业研究报告。高端材料领域国产化率仍较低，日本、德国厂商占主导地位。
+    </div>
+  </div>
+
+  <!-- ========== EDA / IP ========== -->
+  <div class="section" id="eda">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(16,185,129,0.15)">💻</div>
+      <div>
+        <div class="section-title">EDA工具 / IP授权领域</div>
+        <div class="section-desc">EDA是芯片设计的"基础软件"，全球市场长期被Synopsys、Cadence、Siemens三家垄断。中国国产EDA正从点工具向全流程突破，华大九天为国内最大EDA公司。</div>
+      </div>
+    </div>
+
+    <div class="company-grid">
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">华大九天（Empyrean）</div>
+            <div class="company-name-en">Beijing Empyrean Technology · 301269.SZ</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">中国最大EDA公司，产品覆盖全定制设计、数字电路设计、晶圆制造、先进封装EDA全流程。2025年发布中国首个全流程存储芯片EDA解决方案，2025年拟收购芯和半导体，持续扩大产品线。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-green"></div>北京</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>全定制/数字/制造EDA</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>国内最大EDA</div>
+          </div>
+          <div class="highlight-bar">核心优势：国内EDA龙头，全流程存储EDA突破，收购扩张产品线</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">概伦电子</div>
+            <div class="company-name-en">Primarius Technologies · 688206.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注模拟/存储/射频EDA，SPICE仿真工具具有全球竞争力。2025年拟收购锐成芯微，补全模拟、数模混合、存储领域IP，向EDA+IP一体化发展。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-green"></div>上海</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>模拟/存储EDA</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>SPICE仿真</div>
+          </div>
+          <div class="highlight-bar">核心优势：SPICE仿真全球竞争力，模拟EDA领先，EDA+IP一体化战略</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">广立微</div>
+            <div class="company-name-en">Guangli Micro · 301095.SZ</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注良率提升EDA工具（WAT/PCM测试、良率分析），是国内良率管理EDA的领先企业。产品进入中芯国际、华虹等主流晶圆厂，受益于国内晶圆厂扩产。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-green"></div>杭州</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>良率提升EDA</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>晶圆制造</div>
+          </div>
+          <div class="highlight-bar">核心优势：良率EDA国内领先，中芯国际供应商，晶圆厂扩产受益</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">芯原股份（VeriSilicon）</div>
+            <div class="company-name-en">VeriSilicon · 688521.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">一站式芯片定制服务+半导体IP授权，IP覆盖GPU/ISP/DSP/NPU等核心模块。是国内最大的半导体IP授权企业，为全球众多芯片设计公司提供IP和定制服务。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-green"></div>上海</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>GPU/ISP/NPU IP</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>IP授权/芯片定制</div>
+          </div>
+          <div class="highlight-bar">核心优势：国内最大IP授权企业，GPU/ISP IP全球竞争力，一站式定制服务</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">芯和半导体</div>
+            <div class="company-name-en">Xpeedic Technology</div>
+          </div>
+          <span class="company-tag tag-private">非上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注Chiplet EDA和高速互连仿真工具，2024年荣登"中国TOP 10 EDA公司"。2025年被华大九天拟收购，将进一步强化国内EDA在先进封装领域的布局。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-green"></div>上海</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>Chiplet EDA</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>先进封装</div>
+          </div>
+          <div class="highlight-bar">核心优势：Chiplet EDA国内领先，高速互连仿真，被华大九天收购</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">
+      数据来源：公司公告、Aspencore EDA榜单、TMT Post。全球EDA市场仍由Synopsys、Cadence、Siemens三家主导，国产EDA市占率约10%。
+    </div>
+  </div>
+
+  <!-- ========== 第三代半导体 ========== -->
+  <div class="section" id="compound">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(168,85,247,0.15)">⚡</div>
+      <div>
+        <div class="section-title">第三代半导体（化合物半导体）</div>
+        <div class="section-desc">以SiC（碳化硅）和GaN（氮化镓）为代表的第三代半导体，在新能源汽车、光伏储能、5G射频等领域需求爆发。中国企业在SiC衬底和GaN功率器件领域快速追赶。</div>
+      </div>
+    </div>
+
+    <div class="company-grid">
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">三安光电</div>
+            <div class="company-name-en">Sanan Optoelectronics · 600703.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">全球LED芯片龙头，同时布局GaN射频器件、SiC功率器件、VCSEL激光芯片、Mini/Micro LED。GaN射频前端芯片已进入华为、三星供应链，市值约79.6亿美元。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-purple"></div>厦门</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>GaN/SiC/LED</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>射频/功率/光电</div>
+            </div>
+            <div class="highlight-bar">核心优势：全球LED龙头，GaN射频进入华为/三星供应链，SiC快速扩产</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">天岳先进</div>
+            <div class="company-name-en">TankeBlue · 688234.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">国内SiC衬底（碳化硅基板）领军企业，6英寸SiC衬底已量产，8英寸在研。是国内SiC衬底国产化的代表性企业，受益于新能源汽车SiC功率器件需求爆发。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-purple"></div>济南</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>SiC衬底</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>新能源汽车/工业</div>
+          </div>
+          <div class="highlight-bar">核心优势：SiC衬底国内领先，6英寸量产，8英寸在研，新能源汽车受益</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">英诺赛科</div>
+            <div class="company-name-en">Innoscience</div>
+          </div>
+          <span class="company-tag tag-unicorn">独角兽</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">全球最大GaN-on-Si晶圆产能企业，专注GaN功率器件（充电器、电源适配器、光伏逆变器）。已与多家消费电子品牌合作，GaN快充芯片出货量全球领先。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-purple"></div>珠海/苏州</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>GaN功率器件</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>快充/光伏/工业</div>
+          </div>
+          <div class="highlight-bar">核心优势：GaN-on-Si全球最大产能，GaN快充芯片出货量领先，成本优势</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">华润微</div>
+            <div class="company-name-en">China Resources Microelectronics · 688396.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">国内功率半导体IDM龙头，产品覆盖MOSFET、IGBT、SiC MOSFET、二极管等，市值约84.2亿美元。SiC功率器件快速放量，新能源汽车和工业变频是核心增长驱动力。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-purple"></div>深圳</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>MOSFET/IGBT/SiC</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>新能源汽车/工业</div>
+          </div>
+          <div class="highlight-bar">核心优势：功率半导体IDM国内龙头，SiC快速放量，新能源汽车核心供应商</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">斯达半导</div>
+            <div class="company-name-en">Starpower Semiconductor · 603290.SH</div>
+          </div>
+          <span class="company-tag tag-listed">A股上市</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">专注IGBT模块和SiC模块，是国内IGBT模块市场份额最大的企业之一。新能源汽车IGBT模块和工业变频IGBT是核心业务，SiC模块快速增长。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-purple"></div>嘉兴</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>IGBT/SiC模块</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>新能源汽车/工业</div>
+          </div>
+          <div class="highlight-bar">核心优势：IGBT模块国内市场份额领先，新能源汽车核心供应商，SiC模块增长</div>
+        </div>
+      </div>
+
+      <div class="company-card">
+        <div class="card-top">
+          <div>
+            <div class="company-name">比亚迪半导体</div>
+            <div class="company-name-en">BYD Semiconductor</div>
+          </div>
+          <span class="company-tag tag-state">比亚迪旗下</span>
+        </div>
+        <div class="card-body">
+          <div class="company-desc">比亚迪旗下半导体子公司，专注IGBT和SiC功率器件，主供比亚迪新能源汽车。是国内车规级SiC MOSFET的重要供应商，2023年SiC模块装车量快速提升。</div>
+          <div class="company-meta">
+            <div class="meta-item"><div class="dot dot-purple"></div>深圳</div>
+            <div class="meta-item"><div class="dot dot-blue"></div>IGBT/SiC</div>
+            <div class="meta-item"><div class="dot dot-yellow"></div>新能源汽车</div>
+          </div>
+          <div class="highlight-bar">核心优势：比亚迪汽车大客户保障，车规SiC自供，垂直整合优势</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">
+      数据来源：公司公告、集微咨询、Yole Intelligence第三代半导体报告。
+    </div>
+  </div>
+
+  <!-- ========== 汽车半导体 ========== -->
+  <div class="section" id="auto">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(6,182,212,0.15)">🚗</div>
+      <div>
+        <div class="section-title">汽车半导体领域</div>
+        <div class="section-desc">中国新能源汽车渗透率持续提升，2024年超过50%，带动自动驾驶芯片、车规MCU、功率器件需求高速增长。国内汽车芯片厂商加速崛起，打破外资垄断。</div>
+      </div>
+    </div>
+
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#06b6d4"></div>
+        自动驾驶芯片（SoC）
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">地平线机器人</div>
+              <div class="company-name-en">Horizon Robotics · 9660.HK</div>
+            </div>
+            <span class="company-tag tag-listed">港股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">中国自动驾驶芯片第一股，征程系列SoC（J5/J6）已搭载超200款车型，2024年港股上市。与大众、比亚迪、理想、长安等主流车企深度合作，是国内自动驾驶芯片的绝对龙头。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-cyan"></div>北京</div>
+              <div class="meta-item"><div class="dot dot-blue"></div>征程系列SoC</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>自动驾驶/ADAS</div>
+            </div>
+            <div class="highlight-bar">核心优势：国内自动驾驶芯片第一，搭载超200款车型，大众战略投资</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">黑芝麻智能</div>
+              <div class="company-name-en">Black Sesame Technologies · 2533.HK</div>
+            </div>
+            <span class="company-tag tag-listed">港股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">专注高算力自动驾驶芯片，华山A2000系列算力达256TOPS，2024年港股上市。与东风、吉利、江汽等车企合作，是国内高算力自动驾驶芯片的重要玩家。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-cyan"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-blue"></div>华山系列SoC</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>高算力自动驾驶</div>
+            </div>
+            <div class="highlight-bar">核心优势：华山A2000算力256TOPS，高算力定位，港股上市融资</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">芯驰科技</div>
+              <div class="company-name-en">SemiDrive</div>
+            </div>
+            <span class="company-tag tag-unicorn">独角兽</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">专注车规级SoC和MCU，产品覆盖智能座舱、自动驾驶、网关控制器等多个汽车电子场景。已进入吉利、奇瑞、长城等主流车企供应链，是国内车规芯片的重要新兴企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-cyan"></div>上海</div>
+              <div class="meta-item"><div class="dot dot-blue"></div>车规SoC/MCU</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>座舱/驾驶/网关</div>
+            </div>
+            <div class="highlight-bar">核心优势：车规多场景覆盖，吉利/奇瑞/长城供应商，国产车规替代</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">杰发科技</div>
+              <div class="company-name-en">AutoChips · 四维图新旗下</div>
+            </div>
+            <span class="company-tag tag-listed">四维图新旗下</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">四维图新旗下车规MCU和SoC设计公司，专注智能座舱和车身控制芯片。AC8025系列车规MCU已大规模量产，是国内车规MCU国产替代的重要力量。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-cyan"></div>北京</div>
+              <div class="meta-item"><div class="dot dot-blue"></div>车规MCU/SoC</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>智能座舱/车身控制</div>
+            </div>
+            <div class="highlight-bar">核心优势：四维图新地图数据协同，车规MCU量产，国内车规替代</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-section">
+      <div class="sub-title">
+        <div class="sub-title-dot" style="background:#f59e0b"></div>
+        车规功率器件
+      </div>
+      <div class="company-grid">
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">时代电气</div>
+              <div class="company-name-en">CRRC Times Electric · 3898.HK</div>
+            </div>
+            <span class="company-tag tag-listed">港股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">中国中车旗下，IGBT模块在轨道交通领域占据主导地位，同时积极布局新能源汽车和光伏储能IGBT/SiC。是国内轨道交通IGBT的绝对龙头，市值约40亿美元。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-yellow"></div>株洲</div>
+              <div class="meta-item"><div class="dot dot-blue"></div>IGBT/SiC模块</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>轨道交通/新能源</div>
+            </div>
+            <div class="highlight-bar">核心优势：轨道交通IGBT绝对龙头，中车背书，新能源汽车快速扩张</div>
+          </div>
+        </div>
+
+        <div class="company-card">
+          <div class="card-top">
+            <div>
+              <div class="company-name">士兰微</div>
+              <div class="company-name-en">Silan Microelectronics · 600460.SH</div>
+            </div>
+            <span class="company-tag tag-listed">A股上市</span>
+          </div>
+          <div class="card-body">
+            <div class="company-desc">国内IDM模式功率半导体企业，产品覆盖IGBT模块、MEMS传感器、功率IC，主攻新能源汽车和工业控制。是国内少数具备IDM能力的功率半导体企业。</div>
+            <div class="company-meta">
+              <div class="meta-item"><div class="dot dot-yellow"></div>杭州</div>
+              <div class="meta-item"><div class="dot dot-blue"></div>IGBT/MEMS/功率IC</div>
+              <div class="meta-item"><div class="dot dot-yellow"></div>新能源/工业</div>
+            </div>
+            <div class="highlight-bar">核心优势：IDM模式成本优势，IGBT+MEMS双线，新能源汽车快速增长</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-note">
+      数据来源：公司公告、佐思汽研、盖世汽车研究院。2024年中国新能源汽车渗透率超50%，汽车半导体国产化率约10-15%，替代空间巨大。
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<footer>
+  <p>中国半导体产业全景图谱 · 2024–2025年度调研</p>
+  <p style="margin-top:8px">数据来源：集微咨询、电子工程专辑、公司公告、WSTS、TrendForce、Yole Intelligence</p>
+  <p style="margin-top:6px;color:#334155">本报告仅供参考，不构成投资建议。市值数据截至2024-2025年，以各方公开信息为准。</p>
+</footer>
+
+<script>
+  const tabs = document.querySelectorAll('.nav-tab');
+  const sections = document.querySelectorAll('.section');
+
+  function switchTab(targetId) {
+    tabs.forEach(t => t.classList.remove('active'));
+    sections.forEach(s => s.classList.remove('active'));
+    const targetTab = document.querySelector('[data-target="' + targetId + '"]');
+    const targetSection = document.getElementById(targetId);
+    if (targetTab) targetTab.classList.add('active');
+    if (targetSection) targetSection.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-target');
+      switchTab(target);
+    });
+  });
+
+  document.querySelectorAll('.stat-num').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(10px)';
+    setTimeout(() => {
+      el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, 200 + i * 100);
+  });
+</script>
+</body>
+</html>
